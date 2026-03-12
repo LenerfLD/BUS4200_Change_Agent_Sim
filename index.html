@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transformational Change Agent Simulator</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            yellow: '#FFE600',
+                            yellowLight: '#FFF56D',
+                            black: '#000000',
+                            white: '#FFFFFF',
+                        },
+                        accent: {
+                            blue: '#0094FF',
+                            purple: '#7E2EEF',
+                            pink: '#FF2D7A',
+                            green: '#8DDE00',
+                        }
+                    },
+                    backgroundImage: {
+                        'gradient-yellow': 'linear-gradient(135deg, #FFF56D 0%, #FEEB00 100%)',
+                    },
+                    boxShadow: {
+                        'card': '0 10px 40px -10px rgba(0,0,0,0.08)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Styles & Animations */
+        body {
+            background-color: #FAFAFA;
+            color: #000000;
+            background-image: radial-gradient(#e5e7eb 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .highlight-yellow {
+            background-color: #FFE600;
+            padding: 0.1em 0.3em;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+
+        .progress-bar-transition {
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Minimal line-art icon styling */
+        .icon-minimal {
+            fill: none;
+            stroke: #000000;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .icon-accent-fill {
+            fill: #FFE600;
+            stroke: none;
+        }
+    </style>
+</head>
+<body class="font-sans min-h-screen flex flex-col">
+
+    <!-- The 4 I's HUD (Hidden initially) -->
+    <header id="hud" class="hidden fixed top-0 w-full z-50 bg-white/95 backdrop-blur-md border-b border-gray-200 shadow-sm transition-all duration-300">
+        <div class="max-w-5xl mx-auto px-6 py-4">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-2">
+                <div class="flex items-center gap-3">
+                    <svg width="28" height="28" viewBox="0 0 24 24" class="icon-minimal">
+                        <path d="M12 2L2 22l10-7 10 7L12 2z" class="icon-accent-fill" />
+                    </svg>
+                    <h2 class="text-xl font-bold tracking-tight">The 4 I's <span class="text-gray-400 font-medium">Dashboard</span></h2>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 w-full">
+                <!-- Idealized Influence -->
+                <div class="flex flex-col gap-1">
+                    <span class="text-xs font-bold text-gray-700 uppercase tracking-wider">Idealized Influence</span>
+                    <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                        <div id="bar-idealized" class="h-full bg-accent-pink progress-bar-transition" style="width: 20%"></div>
+                    </div>
+                </div>
+                <!-- Inspirational Motivation -->
+                <div class="flex flex-col gap-1">
+                    <span class="text-xs font-bold text-gray-700 uppercase tracking-wider">Inspirational Motivation</span>
+                    <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                        <div id="bar-inspirational" class="h-full bg-brand-yellow progress-bar-transition" style="width: 20%"></div>
+                    </div>
+                </div>
+                <!-- Intellectual Stimulation -->
+                <div class="flex flex-col gap-1">
+                    <span class="text-xs font-bold text-gray-700 uppercase tracking-wider">Intellectual Stimulation</span>
+                    <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                        <div id="bar-intellectual" class="h-full bg-accent-blue progress-bar-transition" style="width: 20%"></div>
+                    </div>
+                </div>
+                <!-- Individualized Consideration -->
+                <div class="flex flex-col gap-1">
+                    <span class="text-xs font-bold text-gray-700 uppercase tracking-wider">Individualized Consideration</span>
+                    <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                        <div id="bar-individualized" class="h-full bg-accent-green progress-bar-transition" style="width: 20%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow flex items-center justify-center p-6 pt-32 sm:pt-40 pb-20">
+        <div id="app-container" class="w-full max-w-3xl">
+            <!-- Content gets injected here by JS -->
+        </div>
+    </main>
+
+    <script>
+        // --- State Management ---
+        const state = {
+            step: 'intro',
+            idealized: 20,
+            inspirational: 20,
+            intellectual: 20,
+            individualized: 20,
+            resistance: 30, // Hidden stat
+            innovation: 0,  // Hidden stat
+            history: []
+        };
+
+        // --- Content Database ---
+        const content = {
+            intro: {
+                title: "Transformational Change Agent",
+                subtitle: "Section 4: Transformational Leadership",
+                body: `Welcome to <strong>StatusQuo Inc.</strong> You are the newly appointed CEO.\n\nYour mission is to completely transform this organization from a slow, outdated company into a agile, <span class="highlight-yellow">"Future-Ready"</span> firm.\n\nTo succeed, you must master the 4 I's of Transformational Leadership. Let's begin the transformation.`,
+                button: "Initiate Transformation"
+            },
+            scenarios: [
+                {
+                    id: 1,
+                    title: "Phase 1: Dreaming the Impossible",
+                    context: "The company's current vision is uninspiring. The Board asks you to present a new vision statement to the entire organization to kick off your tenure.",
+                    choices: [
+                        {
+                            label: "The Safe Bet (Incremental)",
+                            desc: "Set a realistic goal of 10% revenue growth over the next five years to keep investors comfortable.",
+                            effects: { inspirational: 0, resistance: -10, idealized: 0, intellectual: 0, individualized: 0 },
+                            feedbackTitle: "A Forgettable Vision",
+                            feedbackText: "You chose safety. While you didn't trigger any Status Quo Resistance, your Inspirational Motivation remains flat. A transformational leader must envision a radically better future.",
+                            quote: "Managers manage the present. Transformational leaders create the future."
+                        },
+                        {
+                            label: "Dream the Impossible (Transformational)",
+                            desc: "Share a bold, MLK Jr.-style vision that challenges the company to completely revolutionize the industry, even if it seems impossible right now.",
+                            effects: { inspirational: 40, resistance: 30, idealized: 10, intellectual: 0, individualized: 0 },
+                            feedbackTitle: "The Spark is Lit",
+                            feedbackText: "Your bold vision caused Inspirational Motivation to spike! However, dreaming the impossible naturally increases Status Quo Resistance from those afraid of change. You must now manage this resistance.",
+                            quote: "I have a dream... Transformational leaders articulate a vision that inspires others to overcome the impossible."
+                        }
+                    ]
+                },
+                {
+                    id: 2,
+                    title: "Phase 2: The Intellectual Spark",
+                    context: "A junior engineer proposes a radical, untested innovation to achieve your new vision. It goes completely against the company's traditional methods.",
+                    choices: [
+                        {
+                            label: "Standard Operating Procedure",
+                            desc: "Reject the idea. Enforce rigid adherence to past procedures to avoid unnecessary risks.",
+                            effects: { intellectual: 0, innovation: 0, resistance: 0, idealized: 0, inspirational: 0, individualized: 0 },
+                            feedbackTitle: "Innovation Crushed",
+                            feedbackText: "By enforcing the Standard Operating Procedure, you failed to provide Intellectual Stimulation. Your team learns that your big vision was just talk, and the status quo remains.",
+                            quote: "Rigid adherence to past procedures guarantees past results."
+                        },
+                        {
+                            label: "Intellectual Stimulation",
+                            desc: "Encourage the engineer to think critically, challenge the status quo, and prototype the idea immediately.",
+                            effects: { intellectual: 40, innovation: 'convert_resistance', idealized: 10, inspirational: 0, individualized: 10 },
+                            feedbackTitle: "Status Quo Challenged",
+                            feedbackText: "You successfully provided Intellectual Stimulation! By encouraging critical thinking, you transformed the team's Status Quo Resistance directly into Innovation Points.",
+                            quote: "Transformational leaders stimulate their followers' efforts to be innovative and creative by questioning assumptions."
+                        }
+                    ]
+                },
+                {
+                    id: 3,
+                    title: "Phase 3: Idealized Influence",
+                    context: "A high-pressure crisis hits: the new prototype fails spectacularly during a public demo. The Board is furious and looking for someone to blame.",
+                    choices: [
+                        {
+                            label: "Self-Preservation",
+                            desc: "Distance yourself from the failure. Blame the junior engineer for the flawed prototype to save your own job.",
+                            effects: { idealized: -30, individualized: -20, intellectual: 0, inspirational: 0, resistance: 0 },
+                            feedbackTitle: "Trust Destroyed",
+                            feedbackText: "You chose self-preservation. Your Idealized Influence plummets. A true leader takes the blame and shares the credit. The team will never trust you again.",
+                            quote: "A leader who throws their team under the bus will soon be driving alone."
+                        },
+                        {
+                            label: "The Role Model (Captain Picard)",
+                            desc: "Step forward. Take full public responsibility for the failure, protect the engineer, and put the team's needs before your own.",
+                            effects: { idealized: 50, individualized: 30, intellectual: 0, inspirational: 0, resistance: 0 },
+                            feedbackTitle: "A Larger-Than-Life Presence",
+                            feedbackText: "Like Captain Picard, you acted as a true Role Model. By putting the team's needs first during a crisis, your Idealized Influence and Individualized Consideration skyrocket.",
+                            quote: "Transformational leaders behave in ways that make them role models. They are admired, respected, and trusted."
+                        }
+                    ]
+                }
+            ],
+            results: {
+                success: {
+                    title: "You Changed the Times",
+                    color: "text-brand-black",
+                    body: `Outstanding. You successfully transformed StatusQuo Inc. into a <span class="highlight-yellow">Future-Ready</span> firm.\n\nBy mastering the 4 I's (Idealized Influence, Inspirational Motivation, Intellectual Stimulation, and Individualized Consideration), you did more than just survive market changes—you dictated them.\n\nYour leadership has created a deep, <strong>Sustainable Competitive Advantage</strong> built on innovation and unshakeable trust.`
+                },
+                failure: {
+                    title: "You Merely Changed With The Times",
+                    color: "text-gray-600",
+                    body: `You managed the company, but you failed to transform it.\n\nWithout mastering the 4 I's, you relied on standard operating procedures. The firm might survive in the short term by reacting to trends, but it lacks the <strong>Sustainable Competitive Advantage</strong> necessary to dominate the future.\n\nStatusQuo Inc. remains trapped in the status quo.`
+                }
+            }
+        };
+
+        // --- DOM Elements ---
+        const appContainer = document.getElementById('app-container');
+        const hud = document.getElementById('hud');
+        
+        // --- Render Functions ---
+        
+        function updateHUD() {
+            const clamp = (val) => Math.min(Math.max(val, 0), 100);
+            
+            document.getElementById('bar-idealized').style.width = `${clamp(state.idealized)}%`;
+            document.getElementById('bar-inspirational').style.width = `${clamp(state.inspirational)}%`;
+            document.getElementById('bar-intellectual').style.width = `${clamp(state.intellectual)}%`;
+            document.getElementById('bar-individualized').style.width = `${clamp(state.individualized)}%`;
+        }
+
+        function renderIntro() {
+            hud.classList.add('hidden');
+            appContainer.innerHTML = `
+                <div class="bg-white p-8 sm:p-12 rounded-2xl shadow-card fade-in border border-gray-200 text-center">
+                    <div class="w-16 h-16 bg-brand-yellow rounded-full flex items-center justify-center mx-auto mb-6 shadow-sm">
+                        <svg width="32" height="32" viewBox="0 0 24 24" class="icon-minimal">
+                            <path d="M12 2L2 22l10-7 10 7L12 2z" class="icon-accent-fill" />
+                        </svg>
+                    </div>
+                    <p class="text-accent-blue font-bold tracking-wider uppercase text-sm mb-2">${content.intro.subtitle}</p>
+                    <h1 class="text-4xl sm:text-5xl font-extrabold text-brand-black mb-6 leading-tight">${content.intro.title}</h1>
+                    <p class="text-lg text-gray-700 mb-10 leading-relaxed max-w-xl mx-auto whitespace-pre-line">${content.intro.body}</p>
+                    <button onclick="startGame()" class="bg-brand-black text-white hover:bg-gradient-yellow hover:text-black hover:shadow-lg transition-all duration-300 font-bold py-4 px-10 rounded-full text-lg w-full sm:w-auto">
+                        ${content.intro.button}
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderScenario(scenarioIndex) {
+            hud.classList.remove('hidden');
+            updateHUD();
+            
+            const scenario = content.scenarios[scenarioIndex];
+            
+            appContainer.innerHTML = `
+                <div class="fade-in">
+                    <div class="mb-8">
+                        <span class="inline-block py-1 px-3 rounded-full bg-gray-100 text-gray-800 text-sm font-bold mb-4 border border-gray-200">Phase ${scenarioIndex + 1} of 3</span>
+                        <h2 class="text-3xl font-extrabold text-brand-black mb-4">${scenario.title}</h2>
+                        <p class="text-lg text-gray-700 leading-relaxed bg-white p-6 rounded-xl shadow-sm border border-gray-200">${scenario.context}</p>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        ${scenario.choices.map((choice, index) => `
+                            <button onclick="selectChoice(${scenarioIndex}, ${index})" class="w-full text-left bg-white p-6 rounded-xl shadow-sm hover:shadow-md border border-gray-200 hover:border-brand-yellow transition-all duration-200 group">
+                                <div class="flex items-start gap-4">
+                                    <div class="w-10 h-10 shrink-0 rounded-full bg-gray-50 border border-gray-200 group-hover:bg-brand-yellow group-hover:border-brand-yellow flex items-center justify-center font-bold text-gray-500 group-hover:text-black transition-colors">
+                                        ${String.fromCharCode(65 + index)}
+                                    </div>
+                                    <div>
+                                        <h3 class="text-xl font-bold text-brand-black mb-2">${choice.label}</h3>
+                                        <p class="text-gray-600">${choice.desc}</p>
+                                    </div>
+                                </div>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderFeedback(scenarioIndex, choiceIndex) {
+            const scenario = content.scenarios[scenarioIndex];
+            const choice = scenario.choices[choiceIndex];
+            
+            // Determine if it was a positive transformational choice (usually B in this specific content structure)
+            const isTransformational = choiceIndex === 1; 
+            
+            appContainer.innerHTML = `
+                <div class="bg-white p-8 sm:p-10 rounded-2xl shadow-card fade-in border border-gray-200 text-center">
+                    <div class="w-16 h-16 ${isTransformational ? 'bg-brand-black' : 'bg-gray-200'} rounded-full flex items-center justify-center mx-auto mb-6 text-white">
+                        <svg width="32" height="32" viewBox="0 0 24 24" class="icon-minimal" style="stroke: ${isTransformational ? 'white' : 'black'}">
+                            ${isTransformational ? '<polyline points="20 6 9 17 4 12"></polyline>' : '<line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>'}
+                        </svg>
+                    </div>
+                    <h2 class="text-3xl font-extrabold text-brand-black mb-4">${choice.feedbackTitle}</h2>
+                    <p class="text-lg text-gray-700 mb-8 leading-relaxed max-w-xl mx-auto">${choice.feedbackText}</p>
+                    
+                    <div class="bg-gray-50 p-6 rounded-xl border-l-4 border-brand-yellow mb-10 text-left">
+                        <p class="italic text-gray-800 font-medium">"${choice.quote}"</p>
+                    </div>
+
+                    <button onclick="nextStep(${scenarioIndex})" class="bg-brand-black text-white hover:bg-brand-yellow hover:text-black transition-all duration-300 font-bold py-4 px-10 rounded-full text-lg w-full sm:w-auto shadow-md">
+                        ${scenarioIndex === 2 ? 'View Final Assessment' : 'Continue to Next Phase'}
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderResults() {
+            // Determine result based on average of the 4 I's
+            const totalScore = state.idealized + state.inspirational + state.intellectual + state.individualized;
+            const isSuccess = totalScore >= 200; 
+            
+            const resultData = isSuccess ? content.results.success : content.results.failure;
+
+            appContainer.innerHTML = `
+                <div class="bg-white p-8 sm:p-12 rounded-2xl shadow-card fade-in border border-gray-200 text-center mb-8">
+                    <p class="text-sm font-bold tracking-widest text-gray-400 uppercase mb-2">Outcome Dashboard</p>
+                    <h1 class="text-4xl sm:text-5xl font-extrabold ${resultData.color} mb-8 leading-tight">${resultData.title}</h1>
+                    
+                    <p class="text-lg text-gray-700 mb-10 leading-relaxed max-w-2xl mx-auto whitespace-pre-line">${resultData.body}</p>
+                    
+                    <button onclick="resetGame()" class="bg-white border-2 border-brand-black text-brand-black hover:bg-brand-black hover:text-white transition-all duration-300 font-bold py-3 px-8 rounded-full mb-4">
+                        Restart Simulator
+                    </button>
+                </div>
+                
+                <!-- Metacognition Prompt -->
+                <div class="bg-brand-black text-white p-8 rounded-2xl shadow-card fade-in border border-gray-800 text-left">
+                    <div class="flex items-center gap-3 mb-4">
+                        <svg width="24" height="24" viewBox="0 0 24 24" class="icon-minimal" style="stroke: #FFE600">
+                            <path d="M9 21H15 M12 17V21 M7 9a5 5 0 0 1 10 0c0 2.5-2 4-2 6H9c0-2-2-3.5-2-6z" class="icon-accent-fill" />
+                        </svg>
+                        <h3 class="text-xl font-bold text-brand-yellow">Metacognition Check</h3>
+                    </div>
+                    <p class="text-gray-300 leading-relaxed">Reflect on your own organization or team. Does your current vision truly inspire you to overcome resistance and put the team's needs first, or are you just "changing with the times"?</p>
+                </div>
+            `;
+        }
+
+        // --- Logic Handlers ---
+
+        function startGame() {
+            state.idealized = 20;
+            state.inspirational = 20;
+            state.intellectual = 20;
+            state.individualized = 20;
+            state.resistance = 30;
+            state.innovation = 0;
+            state.step = 'scenario-0';
+            renderScenario(0);
+        }
+
+        function selectChoice(scenarioIndex, choiceIndex) {
+            const choice = content.scenarios[scenarioIndex].choices[choiceIndex];
+            const fx = choice.effects;
+            
+            // Special Logic for Phase 2: Converting Resistance to Innovation
+            if (fx.innovation === 'convert_resistance') {
+                state.innovation += state.resistance;
+                state.resistance = 0; // Cleared the resistance
+            } else {
+                state.innovation += (fx.innovation || 0);
+                state.resistance += (fx.resistance || 0);
+            }
+
+            // Update 4 I's Stats
+            state.idealized += (fx.idealized || 0);
+            state.inspirational += (fx.inspirational || 0);
+            state.intellectual += (fx.intellectual || 0);
+            state.individualized += (fx.individualized || 0);
+            
+            state.history.push(choiceIndex);
+            
+            // Render Feedback
+            state.step = `feedback-${scenarioIndex}`;
+            renderFeedback(scenarioIndex, choiceIndex);
+            updateHUD();
+        }
+
+        function nextStep(currentScenarioIndex) {
+            const nextIndex = currentScenarioIndex + 1;
+            if (nextIndex < content.scenarios.length) {
+                state.step = `scenario-${nextIndex}`;
+                renderScenario(nextIndex);
+            } else {
+                state.step = 'results';
+                renderResults();
+            }
+        }
+
+        function resetGame() {
+            startGame();
+        }
+
+        // Initialize App
+        renderIntro();
+
+    </script>
+</body>
+</html>
